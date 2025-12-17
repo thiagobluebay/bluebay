@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculadora de Voucher - Transporte Hidroviário Blue Bay Operações Marítimas</title>
+  <style>
+    :root { --bg:#0f172a; --panel:#111827; --ink:#e5e7eb; --accent:#22c55e; --muted:#9ca3af; --danger:#ef4444 }
+    *{box-sizing:border-box}
+    body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial,'Noto Sans',sans-serif;margin:0}
+    header{padding:20px;border-bottom:1px solid #1f2937;background:#0b1220;position:sticky;top:0;z-index:50}
+    header h1{margin:0 0 6px;font-size:1.25rem}
+    header p{margin:0;color:var(--muted);font-size:.95rem}
+    main{max-width:1180px;margin:0 auto;padding:24px}
+    .grid{display:grid;gap:16px}
+    .grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .panel{background:var(--panel);border:1px solid #1f2937;border-radius:12px;padding:16px}
+    .panel h2{margin:0 0 10px;font-size:1.05rem}
+    label{display:block;font-size:.9rem;margin-bottom:6px;color:var(--muted)}
+    input,select{width:100%;background:#0b1220;color:var(--ink);border:1px solid #374151;padding:10px;border-radius:8px}
+    input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .legend{font-size:.85rem;color:var(--muted)}
+    .tabs{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+    .tab{padding:8px 12px;border:1px solid #374151;background:#0b1220;color:var(--ink);border-radius:8px;cursor:pointer}
+    .tab.active{background:var(--accent);color:#052e17;border-color:var(--accent)}
+    .hidden{display:none}
+    .btns{display:flex;gap:10px;flex-wrap:wrap}
+    button{background:var(--accent);color:#052e17;font-weight:700;border:none;border-radius:10px;padding:10px 16px;cursor:pointer}
+    button.secondary{background:#1f2937;color:var(--ink);border:1px solid #374151}
+    .result{background:#0b1220;border:1px dashed #374151;border-radius:12px;padding:12px}
+    .result h3{margin:0 0 8px;font-size:1rem}
+    .result table{width:100%;border-collapse:collapse}
+    .result th,.result td{text-align:left;padding:8px;border-bottom:1px solid #1f2937}
+    footer{color:var(--muted);font-size:.85rem;padding:24px}
+    @media (max-width:900px){.grid.cols-2,.grid.cols-3,.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Calculadora de Voucher - Transporte Hidroviário Blue Bay Operações Marítimas</h1>
+  <p>Agrega automaticamente tempos a partir da <b>Desatracação</b>: volta, barreira na base e operações de resíduos/materiais.</p>
+</header>
+<main>
+  <section class="panel">
+    <div class="tabs">
+      <button class="tab active" id="tabAreas" onclick="switchMode('areas')">Tabela de áreas</button>
+      <button class="tab" id="tabHorarios" onclick="switchMode('horarios')">Horários + datas</button>
+      <button class="tab" id="tabAutoDes" onclick="switchMode('autoDes')">Automático a partir da Desatracação</button>
+    </div>
+
+    <!-- MODO POR ÁREAS -->
+    <div id="modeAreas">
+      <div class="grid cols-2">
+        <div>
+          <h2>Viagem de ida</h2>
+          <label for="idaArea">Área / destino</label>
+          <select id="idaArea">
+            <option value="A03">Área 03 (02:00)</option>
+            <option value="A06">Área 06 (01:00)</option>
+            <option value="A08">Área 08 (01:00)</option>
+            <option value="ILHAS">Ilhas e Portos (02:00)</option>
+          </select>
+        </div>
+        <div>
+          <h2>Viagem de volta</h2>
+          <label for="voltaArea">Área / origem</label>
+          <select id="voltaArea">
+            <option value="A03">Área 03 (02:25)</option>
+            <option value="A06">Área 06 (01:25)</option>
+            <option value="A08">Área 08 (01:25)</option>
+            <option value="ILHAS">Ilhas e Portos (02:25)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid cols-2" style="margin-top:8px;">
+        <div>
+          <label for="saidaBaseDT">Saída da base (data e hora)</label>
+          <input id="saidaBaseDT" type="datetime-local" />
+        </div>
+        <div>
+          <label for="chegadaBaseDT">Chegada na base (data e hora)</label>
+          <input id="chegadaBaseDT" type="datetime-local" />
+        </div>
+      </div>
+      <p class="legend">Neste modo, o <b>tempo atracado</b> é a soma das operações.</p>
+    </div>
+
+    <!-- MODO HORÁRIOS + DATAS -->
+    <div id="modeHorarios" class="hidden">
+      <div class="grid cols-2">
+        <div>
+          <h2>Datas e horários do voucher</h2>
+          <div class="grid cols-2">
+            <div>
+              <label for="saidaBaseDT2">Saída da base</label>
+              <input id="saidaBaseDT2" type="datetime-local" />
+            </div>
+            <div>
+              <label for="atracacaoDT">Atracação</label>
+              <input id="atracacaoDT" type="datetime-local" />
+            </div>
+            <div>
+              <label for="desatracacaoDT">Desatracação</label>
+              <input id="desatracacaoDT" type="datetime-local" />
+            </div>
+            <div>
+              <label for="chegadaBaseDT2">Chegada (opcional)</label>
+              <input id="chegadaBaseDT2" type="datetime-local" />
+            </div>
+          </div>
+          <p class="legend">Ida = Atracação − Saída | Atracado = Desatracação − Atracação | Volta = Chegada − Desatracação (se Chegada não for informada, estimamos).</p>
+        </div>
+        <div>
+          <h2>Ajustes</h2>
+          <div class="row">
+            <div>
+              <label for="tempoIdaManual">Tempo de ida (min)</label>
+              <input id="tempoIdaManual" type="number" min="0" />
+            </div>
+            <div>
+              <label for="tempoVoltaManual">Tempo de volta (min)</label>
+              <input id="tempoVoltaManual" type="number" min="0" />
+            </div>
+          </div>
+          <div>
+            <label for="tempoAtracadoManual">Tempo atracado (min)</label>
+            <input id="tempoAtracadoManual" type="number" min="0" />
+            <p class="legend">Se preencher, substitui o cálculo pelos horários.</p>
+          </div>
+          <div class="row">
+            <div class="legend">
+              <input id="somarOpsChk" type="checkbox" /> <label for="somarOpsChk">Adicionar operações ao tempo atracado</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODO AUTOMÁTICO A PARTIR DA DESATRACAÇÃO -->
+    <div id="modeAutoDes" class="hidden">
+      <h2>Automático a partir da Desatracação</h2>
+      <p class="legend">Informe a <b>Desatracação (data+hora)</b> e a <b>Área de Volta</b>. A calculadora somará automaticamente: <b>Volta padrão da área</b> + <b>barreira na base</b> (se houver óleo/água oleosa) + <b>resíduos/materiais</b> + <b>transbordo</b> + <b>carregamento/descarregamento</b>, e estimará a <b>Chegada/Término</b>.</p>
+      <div class="grid cols-2">
+        <div>
+          <label for="desatracacaoDT3">Desatracação (data e hora)</label>
+          <input id="desatracacaoDT3" type="datetime-local" />
+        </div>
+        <div>
+          <label for="voltaArea3">Área de volta</label>
+          <select id="voltaArea3">
+            <option value="A03">Área 03 (02:25)</option>
+            <option value="A06">Área 06 (01:25)</option>
+            <option value="A08">Área 08 (01:25)</option>
+            <option value="ILHAS">Ilhas e Portos (02:25)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Resíduos e materiais</h2>
+    <div class="grid cols-3">
+      <div>
+        <label for="efluenteIndustrial">Efluente industrial (m³)</label>
+        <input id="efluenteIndustrial" type="number" min="0" step="0.01" placeholder="até 10 m³ = 120 min" />
+      </div>
+      <div>
+        <label for="borraOleosa">Borra oleosa (m³)</label>
+        <input id="borraOleosa" type="number" min="0" step="0.01" placeholder="até 10 m³ = 90 min" />
+      </div>
+      <div>
+        <label for="oleoso">Óleo / água oleosa (m³)</label>
+        <input id="oleoso" type="number" min="0" step="0.01" placeholder="até 10 m³ = 60 min" />
+      </div>
+      <div>
+        <label for="efluenteSanitario">Efluente (sanitário) (m³)</label>
+        <input id="efluenteSanitario" type="number" min="0" step="0.01" placeholder="até 10 m³ = 30 min" />
+      </div>
+      <div>
+        <label for="bagsSolidos">Sólidos (bags)</label>
+        <input id="bagsSolidos" type="number" min="0" step="1" placeholder="10 min por bag" />
+      </div>
+      <div>
+        <label for="tambores">Tambores (un)</label>
+        <input id="tambores" type="number" min="0" step="1" placeholder="10 min a cada 5 tambores" />
+      </div>
+      <div>
+        <label for="miniBags">Mini bags (un)</label>
+        <input id="miniBags" type="number" min="0" step="1" placeholder="5 min por mini bag" />
+      </div>
+      <div>
+        <label for="paletes">Paletes (un)</label>
+        <input id="paletes" type="number" min="0" step="1" placeholder="10 min por palete" />
+      </div>
+      <div>
+        <label for="bombonas">Bombonas (un)</label>
+        <input id="bombonas" type="number" min="0" step="1" placeholder="10 min por bombona" />
+      </div>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:12px;">
+      <div>
+        <label for="materiaisOutros">Caçamba / container / outros materiais (minutos)</label>
+        <input id="materiaisOutros" type="number" min="0" placeholder="Avaliar caso a caso" />
+      </div>
+      <div>
+        <label for="transbordo">Transbordo de balsa (minutos)</label>
+        <input id="transbordo" type="number" min="0" placeholder="Se necessário" />
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:8px;">
+      <div>
+        <label for="carregamentoMin">Carregamento (minutos)</label>
+        <input id="carregamentoMin" type="number" min="0" value="0" />
+      </div>
+      <div>
+        <label for="descarregamentoMin">Descarregamento (minutos)</label>
+        <input id="descarregamentoMin" type="number" min="0" value="0" />
+      </div>
+    </div>
+
+    <p class="legend">Se houver óleo/água oleosa, soma +40 min de <b>barreira</b> na base automaticamente.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Resumo e total</h2>
+    <div class="btns">
+      <button onclick="calcular()">Calcular</button>
+      <button class="secondary" onclick="limpar()">Limpar</button>
+      <button class="secondary" onclick="abrirVoucher()">Gerar voucher (impressão)</button>
+    </div>
+    <div id="resultado" class="result" style="margin-top:12px;">
+      <h3>Resultado aparecerá aqui</h3>
+      <div class="legend">Preencha os campos e clique em Calcular.</div>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>Regras: blocos de 10 m³ com arredondamento; tempos por área; tambores 10 min a cada 5; +40 min barreira (óleo/água oleosa). No modo <b>Automático a partir da Desatracação</b>, o Término é <b>Desatracação + Volta + Operações + Barreiras + Transbordo + Carreg/Desc.</b>.</p>
+</footer>
+
+<script>
+  const AREAS_IDA = { A03: 120, A06: 60, A08: 60, ILHAS: 120 };
+  const AREAS_VOLTA = { A03: 145, A06: 85, A08: 85, ILHAS: 145 };
+
+  function switchMode(mode){
+    ['modeAreas','modeHorarios','modeAutoDes'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+    document.getElementById('tabAreas').classList.remove('active');
+    document.getElementById('tabHorarios').classList.remove('active');
+    document.getElementById('tabAutoDes').classList.remove('active');
+    if(mode==='areas'){document.getElementById('modeAreas').classList.remove('hidden'); document.getElementById('tabAreas').classList.add('active');}
+    else if(mode==='horarios'){document.getElementById('modeHorarios').classList.remove('hidden'); document.getElementById('tabHorarios').classList.add('active');}
+    else {document.getElementById('modeAutoDes').classList.remove('hidden'); document.getElementById('tabAutoDes').classList.add('active');}
+  }
+
+  function parseDTtoMin(value){ if(!value) return null; const d=new Date(value); if(isNaN(d)) return null; return Math.floor(d.getTime()/60000); }
+  function addMinToDT(value, mins){ if(!value) return null; const d=new Date(value); if(isNaN(d)) return null; const t=d.getTime()+mins*60000; const out=new Date(t); const yyyy=out.getFullYear(); const mm=String(out.getMonth()+1).padStart(2,'0'); const dd=String(out.getDate()).padStart(2,'0'); const HH=String(out.getHours()).padStart(2,'0'); const MM=String(out.getMinutes()).padStart(2,'0'); return `${yyyy}-${mm}-${dd}T${HH}:${MM}`; }
+  function fmt(mins){ const sign=mins<0?'-':''; mins=Math.abs(mins); const h=Math.floor(mins/60); const m=Math.round(mins%60); return `${sign}${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}h`; }
+  function ceilBlocks(valor,bloco){ if(valor<=0) return 0; return Math.ceil(valor/bloco); }
+
+  function obterTempoOperacoes(){
+    const eflInd=Number(document.getElementById('efluenteIndustrial').value||0);
+    const borra=Number(document.getElementById('borraOleosa').value||0);
+    const oleo=Number(document.getElementById('oleoso').value||0);
+    const eflSan=Number(document.getElementById('efluenteSanitario').value||0);
+    const tempoEflInd=ceilBlocks(eflInd,10)*120;
+    const tempoBorra=ceilBlocks(borra,10)*90;
+    const tempoOleo=ceilBlocks(oleo,10)*60;
+    const tempoEflSan=ceilBlocks(eflSan,10)*30;
+    const bags=Number(document.getElementById('bagsSolidos').value||0);
+    const tambores=Number(document.getElementById('tambores').value||0);
+    const miniBags=Number(document.getElementById('miniBags').value||0);
+    const paletes=Number(document.getElementById('paletes').value||0);
+    const bombonas=Number(document.getElementById('bombonas').value||0);
+    const outros=Number(document.getElementById('materiaisOutros').value||0);
+    const tempoBags=bags*10;
+    const tempoTambores=Math.ceil(tambores/5)*(tambores>0?10:0);
+    const tempoMiniBags=miniBags*5;
+    const tempoPaletes=paletes*10;
+    const tempoBombonas=bombonas*10;
+    return {tempoOps: tempoEflInd+tempoBorra+tempoOleo+tempoEflSan+tempoBags+tempoTambores+tempoMiniBags+tempoPaletes+tempoBombonas+outros, oleo};
+  }
+
+  function calcular(){
+    let tempoIda=0, tempoVolta=0, tempoAtracado=0; let inicioDT=null, terminoDT=null; let modo='areas';
+    if(!document.getElementById('modeAreas').classList.contains('hidden')) modo='areas';
+    else if(!document.getElementById('modeHorarios').classList.contains('hidden')) modo='horarios';
+    else modo='autoDes';
+
+    const {tempoOps, oleo}=obterTempoOperacoes();
+    const transbordo=Number(document.getElementById('transbordo').value||0);
+    const carregamentoMin=Number(document.getElementById('carregamentoMin').value||0);
+    const descarregamentoMin=Number(document.getElementById('descarregamentoMin').value||0);
+    const barreira=(oleo>0?40:0);
+
+    if(modo==='areas'){
+      const idaSel=document.getElementById('idaArea').value; const voltaSel=document.getElementById('voltaArea').value;
+      tempoIda=AREAS_IDA[idaSel]||0; tempoVolta=AREAS_VOLTA[voltaSel]||0; tempoAtracado=tempoOps;
+      inicioDT=document.getElementById('saidaBaseDT').value||null; const chegadaInformada=document.getElementById('chegadaBaseDT').value||null;
+      const total=tempoIda+tempoAtracado+tempoVolta+transbordo+carregamentoMin+descarregamentoMin+barreira;
+      terminoDT = chegadaInformada || (inicioDT ? addMinToDT(inicioDT,total) : null);
+    } else if(modo==='horarios'){
+      const saida=document.getElementById('saidaBaseDT2').value||null; const atrac=document.getElementById('atracacaoDT').value||null; const desatrac=document.getElementById('desatracacaoDT').value||null; const chegada=document.getElementById('chegadaBaseDT2').value||null;
+      const idaMan=Number(document.getElementById('tempoIdaManual').value||0); const voltaMan=Number(document.getElementById('tempoVoltaManual').value||0); const atracadoMan=Number(document.getElementById('tempoAtracadoManual').value||0);
+      const saidaMin=parseDTtoMin(saida); const atracMin=parseDTtoMin(atrac); const desatracMin=parseDTtoMin(desatrac); const chegadaMin=parseDTtoMin(chegada);
+      tempoIda=idaMan>0?idaMan:(saidaMin!=null&&atracMin!=null?(atracMin-saidaMin):0);
+      tempoAtracado=atracadoMan>0?atracadoMan:(atracMin!=null&&desatracMin!=null?(desatracMin-atracMin):0);
+      const somarOps=document.getElementById('somarOpsChk').checked; if(somarOps) tempoAtracado+=tempoOps;
+      tempoVolta=voltaMan>0?voltaMan:(desatracMin!=null&&chegadaMin!=null?(chegadaMin-desatracMin):0);
+      const total=tempoIda+tempoAtracado+tempoVolta+transbordo+carregamentoMin+descarregamentoMin+barreira;
+      inicioDT=saida; terminoDT=chegada || (saida ? addMinToDT(saida,total) : null);
+    } else {
+      // automático a partir da desatracação
+      const desatracacaoDT3=document.getElementById('desatracacaoDT3').value||null; const voltaSel3=document.getElementById('voltaArea3').value;
+      tempoVolta = AREAS_VOLTA[voltaSel3]||0; // volta padrão pela área
+      const adicionais = tempoOps + barreira + transbordo + carregamentoMin + descarregamentoMin;
+      const totalPosDesatrac = tempoVolta + adicionais;
+      inicioDT = desatracacaoDT3; // ponto de partida para contagem pós-desatracação
+      terminoDT = desatracacaoDT3 ? addMinToDT(desatracacaoDT3, totalPosDesatrac) : null;
+      tempoIda = 0; tempoAtracado = 0;
+    }
+
+    const total = tempoIda + tempoAtracado + tempoVolta + transbordo + carregamentoMin + descarregamentoMin + barreira;
+
+    let linhas=[];
+    linhas.push(`<tr><th>Item</th><th>Tempo</th></tr>`);
+    if(tempoIda>0) linhas.push(`<tr><td>Viagem de ida</td><td>${fmt(tempoIda)}</td></tr>`);
+    if(tempoAtracado>0) linhas.push(`<tr><td>Atendimento atracado</td><td>${fmt(tempoAtracado)}</td></tr>`);
+    linhas.push(`<tr><td>Viagem de volta</td><td>${fmt(tempoVolta)}</td></tr>`);
+    if(barreira>0) linhas.push(`<tr><td>Passagem de barreira (óleo/água oleosa)</td><td>${fmt(barreira)}</td></tr>`);
+    if(transbordo>0) linhas.push(`<tr><td>Transbordo de balsa</td><td>${fmt(transbordo)}</td></tr>`);
+    if(carregamentoMin>0) linhas.push(`<tr><td>Carregamento</td><td>${fmt(carregamentoMin)}</td></tr>`);
+    if(descarregamentoMin>0) linhas.push(`<tr><td>Descarregamento</td><td>${fmt(descarregamentoMin)}</td></tr>`);
+    if(modo==='autoDes' && tempoOps>0) linhas.push(`<tr><td>Operações (resíduos/materiais) pós-desatracação</td><td>${fmt(tempoOps)}</td></tr>`);
+    linhas.push(`<tr><th>Total</th><th>${fmt(total)}</th></tr>`);
+
+    function fmtDT(dt){ if(!dt) return ''; const d=new Date(dt); if(isNaN(d)) return ''; return d.toLocaleString(); }
+    let datasHTML='';
+    if(modo==='autoDes'){ datasHTML += `<p><b>Desatracação (início da contagem automática):</b> ${fmtDT(inicioDT)||'-'}</p>`; }
+    else { if(inicioDT) datasHTML += `<p><b>Início (Saída da base):</b> ${fmtDT(inicioDT)}</p>`; }
+    if(terminoDT){ datasHTML += `<p><b>Término (Chegada na base ${modo==='autoDes'?'estimada':''}):</b> ${fmtDT(terminoDT)}</p>`; }
+
+    const html=`<h3>Resumo do cálculo</h3>${datasHTML}<table>${linhas.join('')}</table><p class="legend">Observação: em resíduos por m³, o cálculo usa blocos de 10 m³ com arredondamento para cima.</p>`;
+    document.getElementById('resultado').innerHTML=html;
+  }
+
+  function limpar(){
+    ['idaArea','voltaArea','voltaArea3'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='A03';});
+    ['efluenteIndustrial','borraOleosa','oleoso','efluenteSanitario','bagsSolidos','tambores','miniBags','paletes','bombonas','materiaisOutros','transbordo','carregamentoMin','descarregamentoMin','tempoIdaManual','tempoVoltaManual','tempoAtracadoManual','saidaBaseDT','chegadaBaseDT','saidaBaseDT2','atracacaoDT','desatracacaoDT','chegadaBaseDT2','desatracacaoDT3'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
+    document.getElementById('somarOpsChk').checked=false;
+    document.getElementById('resultado').innerHTML='<h3>Resultado aparecerá aqui</h3><div class=\"legend\">Preencha os campos e clique em Calcular.</div>';
+  }
+
+  function abrirVoucher(){
+    const base='voucher_impressao.html';
+    const params=new URLSearchParams();
+    const atracDT = document.getElementById('atracacaoDT')?.value || '';
+    const desatracDT = document.getElementById('desatracacaoDT')?.value || document.getElementById('desatracacaoDT3')?.value || '';
+    let inicioDT = document.getElementById('saidaBaseDT2')?.value || document.getElementById('saidaBaseDT')?.value || '';
+    if(document.getElementById('tabAutoDes').classList.contains('active')){ inicioDT = desatracDT; }
+
+    const {tempoOps, oleo}=obterTempoOperacoes();
+    const transbordo=Number(document.getElementById('transbordo').value||0);
+    const carregamentoMin=Number(document.getElementById('carregamentoMin').value||0);
+    const descarregamentoMin=Number(document.getElementById('descarregamentoMin').value||0);
+    const barreira=(oleo>0?40:0);
+    let terminoDT='';
+    if(document.getElementById('tabAutoDes').classList.contains('active')){
+      const desatrac=document.getElementById('desatracacaoDT3').value||'';
+      const voltaSel3=document.getElementById('voltaArea3').value; const tempoVolta=AREAS_VOLTA[voltaSel3]||0;
+      const totalPosDesatrac = tempoVolta + tempoOps + barreira + transbordo + carregamentoMin + descarregamentoMin;
+      terminoDT = desatrac ? addMinToDT(desatrac, totalPosDesatrac) : '';
+    } else {
+      const saida = document.getElementById('saidaBaseDT2')?.value || document.getElementById('saidaBaseDT')?.value || '';
+      const chegadaInformada = document.getElementById('chegadaBaseDT2')?.value || document.getElementById('chegadaBaseDT')?.value || '';
+      if(chegadaInformada) terminoDT = chegadaInformada; else terminoDT = saida || inicioDT ? addMinToDT(saida||inicioDT, 0) : '';
+    }
+
+    if(atracDT) params.set('atracDT', atracDT);
+    if(desatracDT) params.set('desatracDT', desatracDT);
+    if(inicioDT) params.set('inicioDT', inicioDT);
+    if(terminoDT) params.set('terminoDT', terminoDT);
+
+    window.open(base + '?' + params.toString(), '_blank');
+  }
+</script>
+</body>
+</html>
